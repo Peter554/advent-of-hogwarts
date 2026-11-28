@@ -3,16 +3,7 @@ import type { ImageMetadata } from "astro";
 import { existsSync } from "node:fs";
 
 const getBuildDate = () => {
-  const hookBody = process.env.INCOMING_HOOK_BODY;
-  if (hookBody) {
-    return new Date(hookBody.trim()).toISOString().slice(0, 10);
-  } else {
-    // Use sv-SE locale to get YYYY-MM-DD format.
-    const formatter = new Intl.DateTimeFormat("sv-SE", {
-      timeZone: "Europe/Berlin",
-    });
-    return formatter.format(new Date());
-  }
+  return "3000-01-01";
 };
 
 export const getYear = (date: string) => date.slice(0, 4);
