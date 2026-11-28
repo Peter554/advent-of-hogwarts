@@ -56,10 +56,14 @@ Do the dry run first.
 ```
 
 - Frontmatter is not narrated, but the title is.
-- `---` scene breaks become `[pause]`.
+- `---` scene breaks become `[long pause]`. A plain `[pause]` was applied
+  inconsistently in a 13-minute story (two of four scene breaks barely
+  registered), so scene breaks use the stronger tag. The title still uses
+  `[pause]`.
 - Everything else is sent as written. The Markdown italics (`_like this_`) and
   ALL-CAPS notes are left in; the model reads them fine (checked by ear).
-- `[pause]` is an ElevenLabs audio tag. `eleven_v4_turbo` does not support SSML
+- `[pause]` and `[long pause]` are ElevenLabs audio tags. They are hints to the
+  model, not exact silences. `eleven_v4_turbo` does not support SSML
   `<break>` tags, so do not use those.
 - Do not add other tags (`[whispers]`, `[sighs]`) to the story files. The same
   Markdown is shown on the website, so tags would appear on the page.

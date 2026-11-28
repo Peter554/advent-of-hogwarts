@@ -17,7 +17,7 @@ const VOICE_ID = "JxfIwLoB9XIpma75AsNm";
 
 /**
  * Text to send to the model: the title, a pause, then the story. Scene breaks
- * (`---`) become pauses too. The story's Markdown is otherwise left alone,
+ * (`---`) become long pauses. The story's Markdown is otherwise left alone,
  * which the model reads fine.
  */
 export function narrationText(markdown: string): string {
@@ -27,7 +27,7 @@ export function narrationText(markdown: string): string {
   const title = frontmatter!.match(/^title:\s*"(.*)"\s*$/m)?.[1];
   if (!title) throw new Error("Story has no title in its frontmatter.");
 
-  const story = body!.trim().replace(/^---$/gm, "[pause]");
+  const story = body!.trim().replace(/^---$/gm, "[long pause]");
   return `${title}\n\n[pause]\n\n${story}`;
 }
 
