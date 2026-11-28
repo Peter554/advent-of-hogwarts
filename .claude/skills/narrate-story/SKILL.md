@@ -10,9 +10,7 @@ the "Pete" voice on `eleven_v4_turbo`. The work is done by
 `scripts/narrateStory.ts` in this folder, which uses `audioGen.ts` at the repo
 root. Run the commands from the repo root.
 
-Generation spends ElevenLabs credits: `eleven_v4_turbo` costs half a credit per
-character, so a typical story (about 14,000 characters) is about 7,000 credits.
-Do the dry run first.
+Generation spends ElevenLabs credits.
 
 ## Steps
 
