@@ -5,10 +5,14 @@ description: Generate the audio narration for one of the Advent of Hogwarts stor
 
 # Narrate a story
 
-Turns a story from `src/data/stories/<year>/<date>.md` into an Opus file`.
-The work is done by `scripts/narrateStory.ts`in this folder, which uses`audioGen.ts`
-at the repo root. Run the commands from the repo root. Generation spends ElevenLabs
-credits (one per character), so do the dry run first.
+Turns a story from `src/data/stories/<year>/<date>.md` into an Opus file, using
+the "Pete" voice on `eleven_v4_turbo`. The work is done by
+`scripts/narrateStory.ts` in this folder, which uses `audioGen.ts` at the repo
+root. Run the commands from the repo root.
+
+Generation spends ElevenLabs credits: `eleven_v4_turbo` costs half a credit per
+character, so a typical story (about 14,000 characters) is about 7,000 credits.
+Do the dry run first.
 
 ## Steps
 
@@ -55,7 +59,7 @@ credits (one per character), so do the dry run first.
 - `---` scene breaks become `[pause]`.
 - Everything else is sent as written. The Markdown italics (`_like this_`) and
   ALL-CAPS notes are left in; the model reads them fine (checked by ear).
-- `[pause]` is an ElevenLabs audio tag. `eleven_v4` does not support SSML
+- `[pause]` is an ElevenLabs audio tag. `eleven_v4_turbo` does not support SSML
   `<break>` tags, so do not use those.
 - Do not add other tags (`[whispers]`, `[sighs]`) to the story files. The same
   Markdown is shown on the website, so tags would appear on the page.
@@ -67,7 +71,7 @@ credits (one per character), so do the dry run first.
 - Run with Bun, not Node.
 - The whole story is one request, with no retries. If it fails, nothing is saved
   and nothing is resumed; check the error, then run it again.
-- `eleven_v4` allows 100,000 characters per request. The longest 2025 story is
+- `eleven_v4_turbo` allows 100,000 characters per request. The longest 2025 story is
   about 27,000, so this is not a concern yet.
 - No pronunciation dictionary is used; the names sounded fine without one.
 - Do not commit the audio unless the user asks. Check `git status` and mention it.

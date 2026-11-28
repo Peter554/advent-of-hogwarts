@@ -12,14 +12,14 @@
  * `ffmpeg` on the PATH.
  *
  * The whole text goes to the model in a single request, so it must fit the
- * model's per-request character limit (100,000 for eleven_v4). Inline audio
+ * model's per-request character limit (100,000 for eleven_v4_turbo). Inline audio
  * tags such as "[whispers]" are passed through to the model.
  */
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
 import { mkdirSync } from "node:fs";
 import { dirname, extname } from "node:path";
 
-const MODEL = "eleven_v4";
+const MODEL = "eleven_v4_turbo";
 
 /** Raw 16-bit little-endian mono PCM, which concatenates cleanly. */
 const SAMPLE_RATE = 24000;
