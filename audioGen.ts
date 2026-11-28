@@ -11,7 +11,8 @@
  * `narrate` returns raw PCM; `saveNarration` encodes it to a file and needs
  * `ffmpeg` on the PATH.
  *
- * Input is plain text with paragraphs separated by a blank line. Inline audio
+ * The whole text goes to the model in a single request, so it must fit the
+ * model's per-request character limit (100,000 for eleven_v4). Inline audio
  * tags such as "[whispers]" are passed through to the model.
  */
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
@@ -19,9 +20,6 @@ import { mkdirSync } from "node:fs";
 import { dirname, extname } from "node:path";
 
 const MODEL = "eleven_v4";
-
-/** Characters per request; keep under the model's per-request limit. */
-const DEFAULT_MAX_CHARS = 3000;
 
 /** Raw 16-bit little-endian mono PCM, which concatenates cleanly. */
 const SAMPLE_RATE = 24000;
@@ -98,22 +96,13 @@ export type PronunciationDictionary = {
   versionId?: string;
 };
 
-type SpeechOptions = ClientOptions & {
+export type NarrateOptions = ClientOptions & {
   voiceSettings?: VoiceSettings;
   /** Makes output more repeatable. */
   seed?: number;
   /** Up to 3, applied in order. */
   pronunciationDictionaries?: PronunciationDictionary[];
 };
-
-export type ChunkOptions = {
-  /** Defaults to DEFAULT_MAX_CHARS. */
-  maxChars?: number;
-  /** Silence between chunks, in ms. Defaults to 600. */
-  pauseMs?: number;
-};
-
-export type NarrateOptions = SpeechOptions & ChunkOptions;
 
 export type NarrationResult = {
   /** 16-bit little-endian mono PCM, with no header. */
@@ -122,101 +111,21 @@ export type NarrationResult = {
   sampleRate: number;
 };
 
-/**
- * Narrate text of any length to raw PCM audio. Splits it into chunks of
- * whole paragraphs, generates them in order (each conditioned on the ones
- * around it for smooth joins), and adds a pause between chunks.
- */
+/** Narrate text to raw PCM audio with a single request. */
 export async function narrate(
-  text: string,
-  voiceId: string,
-  {
-    maxChars = DEFAULT_MAX_CHARS,
-    pauseMs = 600,
-    ...speechOptions
-  }: NarrateOptions = {},
-): Promise<NarrationResult> {
-  const chunks = splitText(text, maxChars);
-  const pause = Buffer.alloc(Math.round((SAMPLE_RATE * pauseMs) / 1000) * 2);
-
-  const parts: Buffer[] = [];
-  const requestIds: string[] = [];
-  for (const [index, chunk] of chunks.entries()) {
-    const clip = await generateSpeech(chunk, voiceId, {
-      ...speechOptions,
-      previousRequestIds: requestIds,
-      nextText: chunks[index + 1],
-    });
-    if (clip.requestId) requestIds.push(clip.requestId);
-    if (index > 0) parts.push(pause);
-    parts.push(clip.pcm);
-  }
-
-  return { pcm: Buffer.concat(parts), sampleRate: SAMPLE_RATE };
-}
-
-/**
- * Group paragraphs (separated by blank lines) into chunks of at most
- * `maxChars`. Throws if a single paragraph is longer than that.
- */
-function splitText(
-  text: string,
-  maxChars: number = DEFAULT_MAX_CHARS,
-): string[] {
-  const paragraphs = text
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-  if (paragraphs.length === 0) throw new Error("No text to narrate.");
-
-  const chunks: string[] = [];
-  let current = "";
-  for (const paragraph of paragraphs) {
-    if (paragraph.length > maxChars) {
-      throw new Error(
-        `Paragraph of ${paragraph.length} characters exceeds maxChars (${maxChars}): "${paragraph.slice(0, 60)}…"`,
-      );
-    }
-    const joined = current ? `${current}\n\n${paragraph}` : paragraph;
-    if (joined.length <= maxChars) {
-      current = joined;
-    } else {
-      chunks.push(current);
-      current = paragraph;
-    }
-  }
-  chunks.push(current);
-  return chunks;
-}
-
-type GenerateSpeechOptions = SpeechOptions & {
-  /** IDs of earlier requests to continue from, oldest first (max 3). */
-  previousRequestIds?: string[];
-  /** Text that follows, so the intonation leads into it. */
-  nextText?: string;
-};
-
-type SpeechClip = {
-  /** 16-bit little-endian mono PCM at SAMPLE_RATE. */
-  pcm: Buffer;
-  requestId?: string;
-};
-
-/** Generate speech for text that fits in a single request. */
-async function generateSpeech(
   text: string,
   voiceId: string,
   {
     voiceSettings,
     seed,
     pronunciationDictionaries,
-    previousRequestIds,
-    nextText,
     ...clientOptions
-  }: GenerateSpeechOptions = {},
-): Promise<SpeechClip> {
-  const { data, rawResponse } = await createClient(clientOptions)
-    .textToSpeech.convert(voiceId, {
+  }: NarrateOptions = {},
+): Promise<NarrationResult> {
+  if (!text.trim()) throw new Error("No text to narrate.");
+  const audio = await createClient(clientOptions).textToSpeech.convert(
+    voiceId,
+    {
       text,
       modelId: MODEL,
       outputFormat: `pcm_${SAMPLE_RATE}`,
@@ -228,13 +137,11 @@ async function generateSpeech(
           versionId,
         }),
       ),
-      previousRequestIds: previousRequestIds?.slice(-3),
-      nextText,
-    })
-    .withRawResponse();
+    },
+  );
   return {
-    pcm: Buffer.from(await new Response(data).arrayBuffer()),
-    requestId: rawResponse.headers.get("request-id") ?? undefined,
+    pcm: Buffer.from(await new Response(audio).arrayBuffer()),
+    sampleRate: SAMPLE_RATE,
   };
 }
 
