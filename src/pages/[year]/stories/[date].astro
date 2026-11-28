@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import { Image } from "astro:assets";
 
 import Layout from "../../../layout.astro";
+import AudioPlayer from "../../../components/AudioPlayer.astro";
 
 import utils from "../../../utils";
 
@@ -19,6 +20,9 @@ export const getStaticPaths = async () => {
 const { story } = Astro.props;
 
 const { Content } = await render(story);
+const audioUrl = utils.hasAudio(story.data.date)
+    ? utils.getAudioUrl(story.data.date)
+    : undefined;
 ---
 
 <Layout title={story.data.title}>
@@ -34,6 +38,7 @@ const { Content } = await render(story);
                 class="story-image"
             />
         </div>
+        {audioUrl && <AudioPlayer src={audioUrl} />}
         <div class="story-content">
             <Content />
         </div>

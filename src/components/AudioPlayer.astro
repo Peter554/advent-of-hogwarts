@@ -1,0 +1,142 @@
+---
+interface Props {
+    src: string;
+}
+
+const { src } = Astro.props;
+---
+
+<div class="audio-player" data-audio-player>
+    <audio controls preload="metadata" src={src}></audio>
+    <div class="audio-ui" hidden>
+        <button type="button" class="audio-play" aria-label="Play narration">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="icon-play" d="M8 5v14l11-7z"></path>
+                <path class="icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"></path>
+            </svg>
+        </button>
+        <input
+            type="range"
+            class="audio-seek"
+            min="0"
+            max="0"
+            step="1"
+            value="0"
+            aria-label="Seek"
+        />
+        <span class="audio-time" aria-live="off">
+            0:00 / 0:00
+        </span>
+        <button
+            type="button"
+            class="audio-speed"
+            aria-label="Playback speed"
+            title="Playback speed"
+        >
+            1×
+        </button>
+    </div>
+</div>
+
+<script>
+    const SPEEDS = [0.9, 1, 1.1];
+    const STORAGE_KEY = "audio-speed";
+
+    // Ogg files can report an unknown duration (Infinity) until the end.
+    const known = (duration: number) =>
+        Number.isFinite(duration) && duration > 0;
+
+    const format = (seconds: number) => {
+        if (!Number.isFinite(seconds)) return "--:--";
+        const s = Math.max(0, Math.floor(seconds || 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+
+    const savedSpeed = () => {
+        try {
+            const value = Number(localStorage.getItem(STORAGE_KEY));
+            return SPEEDS.includes(value) ? value : 1;
+        } catch {
+            return 1;
+        }
+    };
+
+    const saveSpeed = (speed: number) => {
+        try {
+            localStorage.setItem(STORAGE_KEY, String(speed));
+        } catch {
+            // Storage can be blocked; the speed just won't be remembered.
+        }
+    };
+
+    for (const root of document.querySelectorAll<HTMLElement>(
+        "[data-audio-player]",
+    )) {
+        const audio = root.querySelector("audio")!;
+        const ui = root.querySelector<HTMLElement>(".audio-ui")!;
+        const play = root.querySelector<HTMLButtonElement>(".audio-play")!;
+        const seek = root.querySelector<HTMLInputElement>(".audio-seek")!;
+        const time = root.querySelector<HTMLElement>(".audio-time")!;
+        const speed = root.querySelector<HTMLButtonElement>(".audio-speed")!;
+
+        // Swap the browser's own controls for ours.
+        audio.removeAttribute("controls");
+        ui.hidden = false;
+
+        const setSpeed = (value: number) => {
+            audio.playbackRate = value;
+            speed.textContent = `${value}×`;
+            speed.setAttribute("aria-label", `Playback speed ${value}×`);
+        };
+        setSpeed(savedSpeed());
+
+        const render = () => {
+            const duration = known(audio.duration) ? audio.duration : 0;
+            seek.disabled = !duration;
+            seek.max = String(Math.floor(duration));
+            seek.value = String(Math.floor(audio.currentTime));
+            seek.style.setProperty(
+                "--progress",
+                duration ? `${(audio.currentTime / duration) * 100}%` : "0%",
+            );
+            time.textContent = `${format(audio.currentTime)} / ${format(audio.duration)}`;
+        };
+
+        const renderPlaying = () => {
+            root.classList.toggle("playing", !audio.paused);
+            play.setAttribute(
+                "aria-label",
+                audio.paused ? "Play narration" : "Pause narration",
+            );
+        };
+
+        play.addEventListener("click", () => {
+            if (audio.paused) void audio.play();
+            else audio.pause();
+        });
+        seek.addEventListener("input", () => {
+            audio.currentTime = Number(seek.value);
+            render();
+        });
+        speed.addEventListener("click", () => {
+            const next =
+                SPEEDS[
+                    (SPEEDS.indexOf(audio.playbackRate) + 1) % SPEEDS.length
+                ]!;
+            setSpeed(next);
+            saveSpeed(next);
+        });
+
+        for (const event of [
+            "timeupdate",
+            "loadedmetadata",
+            "durationchange",
+        ]) {
+            audio.addEventListener(event, render);
+        }
+        for (const event of ["play", "pause", "ended"]) {
+            audio.addEventListener(event, renderPlaying);
+        }
+        render();
+    }
+</script>

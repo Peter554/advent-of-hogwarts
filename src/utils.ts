@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+import { existsSync } from "node:fs";
 
 const getBuildDate = () => {
   const hookBody = process.env.INCOMING_HOOK_BODY;
@@ -51,6 +52,15 @@ export const getDayNumber = (date: string) => {
 export const getStoryUrl = (date: string) =>
   `/${getYear(date)}/stories/${date}/`;
 
+/** Where a story's narration lives, whether or not it has been generated yet. */
+export const getAudioFile = (date: string) =>
+  `src/audio/${getYear(date)}/${date}.opus`;
+
+export const hasAudio = (date: string) => existsSync(getAudioFile(date));
+
+export const getAudioUrl = (date: string) =>
+  `/${getYear(date)}/stories/${date}.opus`;
+
 export default {
   getStories,
   getYears,
@@ -58,4 +68,7 @@ export default {
   getYear,
   getDayNumber,
   getStoryUrl,
+  getAudioFile,
+  hasAudio,
+  getAudioUrl,
 };
