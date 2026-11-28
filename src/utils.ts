@@ -2,6 +2,7 @@ import { getCollection } from "astro:content";
 import { existsSync } from "node:fs";
 
 const getBuildDate = () => {
+  return "2026-12-04";
   const hookBody = process.env.INCOMING_HOOK_BODY;
   if (hookBody) {
     return new Date(hookBody.trim()).toISOString().slice(0, 10);
