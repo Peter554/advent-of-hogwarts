@@ -472,6 +472,12 @@ footer {
   margin: 0 auto;
 }
 
+.audio-player.started {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 10;
+}
+
 .audio-player audio {
   display: block;
   width: 100%;

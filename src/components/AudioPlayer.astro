@@ -137,6 +137,13 @@ const { src } = Astro.props;
         for (const event of ["play", "pause", "ended"]) {
             audio.addEventListener(event, renderPlaying);
         }
+        // Once playback has started, the player stays pinned to the top, even
+        // when paused. See .audio-player.started in the stylesheet.
+        audio.addEventListener(
+            "play",
+            () => root.classList.add("started"),
+            { once: true },
+        );
         render();
     }
 </script>
