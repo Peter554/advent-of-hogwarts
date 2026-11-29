@@ -8,7 +8,7 @@ description: Generate the audio narration for a story or a date
 - Use `audioGen.ts` for calling Elevenlabs API.
   - Use `prepareText` to prepare the story text before calling `narrate`.
   - Each story is short enough to fit in a single `narrate` request.
-  - Use voice `JxfIwLoB9XIpma75AsNm` (Pete).
+  - Use voice `sKb8eicbLlrSA7FfisJx` (PetePro).
   - Use the default model.
   - Format: opus, bitrate 24k.
   - Pass `previousRequestIds` if narrating multiple stories, to ensure continuity of voice.
