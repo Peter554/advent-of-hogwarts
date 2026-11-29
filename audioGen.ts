@@ -19,7 +19,7 @@ import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
 import { mkdirSync } from "node:fs";
 import { dirname, extname } from "node:path";
 
-const MODEL = "eleven_v4_turbo";
+const DEFAULT_MODEL = "eleven_v4_turbo";
 
 /** Raw 16-bit little-endian mono PCM, which concatenates cleanly. */
 const SAMPLE_RATE = 24000;
@@ -97,6 +97,7 @@ export type PronunciationDictionary = {
 };
 
 export type NarrateOptions = ClientOptions & {
+  model?: string;
   voiceSettings?: VoiceSettings;
   /** Makes output more repeatable. */
   seed?: number;
@@ -116,6 +117,7 @@ export async function narrate(
   text: string,
   voiceId: string,
   {
+    model = DEFAULT_MODEL,
     voiceSettings,
     seed,
     pronunciationDictionaries,
@@ -127,7 +129,7 @@ export async function narrate(
     voiceId,
     {
       text,
-      modelId: MODEL,
+      modelId: model,
       outputFormat: `pcm_${SAMPLE_RATE}`,
       voiceSettings,
       seed,
