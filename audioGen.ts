@@ -19,7 +19,7 @@ import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
 import { mkdirSync } from "node:fs";
 import { dirname, extname } from "node:path";
 
-const DEFAULT_MODEL = "eleven_v4_turbo";
+const DEFAULT_MODEL = "eleven_v4";
 
 /** Raw 16-bit little-endian mono PCM, which concatenates cleanly. */
 const SAMPLE_RATE = 24000;
