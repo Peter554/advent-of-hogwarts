@@ -119,6 +119,36 @@ export type NarrationResult = {
   requestId?: string;
 };
 
+/**
+ * Turn a Markdown story into text for `narrate`:
+ * - starts with the `title` from the frontmatter, then a `[long pause]`,
+ * - drops the rest of the YAML frontmatter,
+ * - turns `---` scene breaks into `[long pause]`,
+ * - turns headings into `[long pause] Heading [long pause]`.
+ *
+ * Everything else, including italics, is left as it is. Text without
+ * frontmatter or a title is handled too; it just gets no title at the start.
+ * Throws if the frontmatter isn't valid YAML.
+ */
+export function prepareText(markdown: string): string {
+  const text = markdown.replace(/\r\n/g, "\n");
+  const match = text.match(/^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/);
+  const data = match
+    ? (Bun.YAML.parse(match[1]!) as { title?: unknown })
+    : null;
+  const title = typeof data?.title === "string" ? data.title.trim() : "";
+
+  const body = (match ? text.slice(match[0].length) : text)
+    .replace(/^---[ \t]*$/gm, "[long pause]")
+    .replace(
+      /^#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/gm,
+      "[long pause] $1 [long pause]",
+    )
+    .trim();
+
+  return title ? `${title}\n\n[long pause]\n\n${body}`.trim() : body;
+}
+
 /** Narrate text to raw PCM audio with a single request. */
 export async function narrate(
   text: string,
