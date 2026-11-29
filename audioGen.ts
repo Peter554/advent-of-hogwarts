@@ -103,6 +103,11 @@ export type NarrateOptions = ClientOptions & {
   seed?: number;
   /** Up to 3, applied in order. */
   pronunciationDictionaries?: PronunciationDictionary[];
+  /**
+   * IDs of earlier narrations to continue from, oldest first, so the voice and
+   * delivery carry on from them. Only the last 3 are used.
+   */
+  previousRequestIds?: string[];
 };
 
 export type NarrationResult = {
@@ -110,6 +115,8 @@ export type NarrationResult = {
   pcm: Buffer;
   /** Samples per second of `pcm`. */
   sampleRate: number;
+  /** ElevenLabs' ID for this request; pass it as `previousRequestIds` later. */
+  requestId?: string;
 };
 
 /** Narrate text to raw PCM audio with a single request. */
@@ -121,13 +128,13 @@ export async function narrate(
     voiceSettings,
     seed,
     pronunciationDictionaries,
+    previousRequestIds,
     ...clientOptions
   }: NarrateOptions = {},
 ): Promise<NarrationResult> {
   if (!text.trim()) throw new Error("No text to narrate.");
-  const audio = await createClient(clientOptions).textToSpeech.convert(
-    voiceId,
-    {
+  const { data: audio, rawResponse } = await createClient(clientOptions)
+    .textToSpeech.convert(voiceId, {
       text,
       modelId: model,
       outputFormat: `pcm_${SAMPLE_RATE}`,
@@ -139,11 +146,13 @@ export async function narrate(
           versionId,
         }),
       ),
-    },
-  );
+      previousRequestIds: previousRequestIds?.slice(-3),
+    })
+    .withRawResponse();
   return {
     pcm: Buffer.from(await new Response(audio).arrayBuffer()),
     sampleRate: SAMPLE_RATE,
+    requestId: rawResponse.headers.get("request-id") ?? undefined,
   };
 }
 
