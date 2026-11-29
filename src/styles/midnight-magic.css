@@ -526,6 +526,25 @@ footer {
   display: inline;
 }
 
+.audio-back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--gold-soft);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.audio-back svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: var(--gold);
+}
+
 .audio-seek {
   --progress: 0%;
   flex: 1;
@@ -599,6 +618,7 @@ footer {
 }
 
 .audio-play:focus-visible,
+.audio-back:focus-visible,
 .audio-seek:focus-visible,
 .audio-speed:focus-visible {
   outline: 2px solid var(--gold);

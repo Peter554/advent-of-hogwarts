@@ -21,6 +21,9 @@ import { dirname, extname } from "node:path";
 
 const DEFAULT_MODEL = "eleven_v4";
 
+/** Per-request timeout; the SDK default of 240s is too short for long stories. */
+const REQUEST_TIMEOUT_SECONDS = 600;
+
 /** Raw 16-bit little-endian mono PCM, which concatenates cleanly. */
 const SAMPLE_RATE = 24000;
 
@@ -244,5 +247,9 @@ function createClient({
   if (!apiKey) {
     throw new Error("No API key: set ELEVENLABS_API_KEY or pass apiKey.");
   }
-  return new ElevenLabsClient({ apiKey, maxRetries: 0 });
+  return new ElevenLabsClient({
+    apiKey,
+    maxRetries: 1,
+    timeoutInSeconds: REQUEST_TIMEOUT_SECONDS,
+  });
 }

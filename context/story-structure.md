@@ -24,13 +24,14 @@ The shape of each story and of the calendar as a whole.
 ## File format
 
 - **Path:** `src/data/stories/<year>/YYYY-12-DD.md`
-- **Image:** `src/images/<year>/YYYY-12-DD.jpg` (2026 onward; Gemini returns JPEG. 2025 images are `.png`.) The site finds it by date, so the frontmatter has no image field. A story without an image is shown without one.
+- **Image:** `src/images/<year>/YYYY-12-DD.<ext>`. The site finds it by date, so the frontmatter has no image field. A story without an image is shown without one.
+- **Audio:** `src/audio/<year>/YYYY-12-DD.<ext>`. The site finds it by date, so the frontmatter has no audio field. A story without an audio is shown without one.
 - **Frontmatter:** `title` and `date`, both quoted strings.
 
 ```yaml
 ---
 title: "Story Title"
-date: "YYYY-12-01"
+date: "YYYY-12-DD"
 ---
 ```
 

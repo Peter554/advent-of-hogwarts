@@ -15,6 +15,25 @@ const { src } = Astro.props;
                 <path class="icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"></path>
             </svg>
         </button>
+        <button
+            type="button"
+            class="audio-back"
+            aria-label="Back 10 seconds"
+            title="Back 10 seconds"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                    d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"
+                ></path>
+                <text
+                    x="12"
+                    y="16"
+                    text-anchor="middle"
+                    font-size="7"
+                    font-weight="700">10</text
+                >
+            </svg>
+        </button>
         <input
             type="range"
             class="audio-seek"
@@ -75,6 +94,7 @@ const { src } = Astro.props;
         const audio = root.querySelector("audio")!;
         const ui = root.querySelector<HTMLElement>(".audio-ui")!;
         const play = root.querySelector<HTMLButtonElement>(".audio-play")!;
+        const back = root.querySelector<HTMLButtonElement>(".audio-back")!;
         const seek = root.querySelector<HTMLInputElement>(".audio-seek")!;
         const time = root.querySelector<HTMLElement>(".audio-time")!;
         const speed = root.querySelector<HTMLButtonElement>(".audio-speed")!;
@@ -113,6 +133,10 @@ const { src } = Astro.props;
         play.addEventListener("click", () => {
             if (audio.paused) void audio.play();
             else audio.pause();
+        });
+        back.addEventListener("click", () => {
+            audio.currentTime = Math.max(0, audio.currentTime - 10);
+            render();
         });
         seek.addEventListener("input", () => {
             audio.currentTime = Number(seek.value);
