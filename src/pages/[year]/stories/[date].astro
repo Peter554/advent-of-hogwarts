@@ -20,6 +20,7 @@ export const getStaticPaths = async () => {
 const { story } = Astro.props;
 
 const { Content } = await render(story);
+const image = await utils.getImage(story.data.date);
 const audioUrl = utils.hasAudio(story.data.date)
     ? utils.getAudioUrl(story.data.date)
     : undefined;
@@ -31,13 +32,17 @@ const audioUrl = utils.hasAudio(story.data.date)
             >← Back to {story.data.year}</a
         >
         <h1>{story.data.title}</h1>
-        <div class="story-hero">
-            <Image
-                src={story.data.image}
-                alt={story.data.title}
-                class="story-image"
-            />
-        </div>
+        {
+            image && (
+                <div class="story-hero">
+                    <Image
+                        src={image}
+                        alt={story.data.title}
+                        class="story-image"
+                    />
+                </div>
+            )
+        }
         {audioUrl && <AudioPlayer src={audioUrl} />}
         <div class="story-content">
             <Content />

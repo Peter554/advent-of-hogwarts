@@ -14,7 +14,7 @@ description: Generate the audio narration for a story or a date
   - Pass `previousRequestIds` if narrating multiple stories, to ensure continuity of voice.
     Take requestId from the previous narrate result.
   - Use `saveNarration` to save the output of `narrate`.
-- The API key lives in the `.env` so should be already available to you.
+- The API key lives in the `.env` so should be already available to you. Run scripts from the repo root.
 - You can use `<repo>/tmp/` for temporary scripts.
 - Generation spends ElevenLabs credits - don't retry endlessly, stop and ask.
 - Use Bun, not Node.
